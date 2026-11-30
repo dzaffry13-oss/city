@@ -33,8 +33,8 @@ h2{margin:0 0 8px;font:400 clamp(28px,4vw,40px)/1.15 var(--display)}
 .grid figure{margin:0;border-radius:14px;overflow:hidden;background:#dde3ea;aspect-ratio:4/3}
 .grid img{width:100%;height:100%;object-fit:cover;display:block}
 .demo{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:44px;align-items:center}
-.video{border-radius:18px;overflow:hidden;background:#000;box-shadow:0 14px 40px rgba(11,29,53,.22)}
-.video video{display:block;width:100%;aspect-ratio:9/16;background:#000}
+.still{margin:0;border-radius:18px;overflow:hidden;background:#dde3ea;box-shadow:0 14px 40px rgba(11,29,53,.22)}
+.still img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 0}
 .facts div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .facts b{display:block;font:400 28px/1.1 var(--display)}
@@ -132,11 +132,6 @@ html{scroll-behavior:smooth}section{scroll-margin-top:12px}
 .hchips li{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);font-size:14px;font-weight:600}
 .hbtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .hbtns .btn{background:rgba(255,255,255,.1)}.hbtns .btn.p{background:var(--gold)}
-.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.gal button{position:relative;padding:0;border:0;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:#dde3ea;cursor:zoom-in}
-.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.gal button:hover img{transform:scale(1.04)}
-.gal span{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;color:#fff;font-weight:600;font-size:14px;text-align:left;background:linear-gradient(0deg,rgba(7,27,49,.78),transparent)}
 .lb{position:fixed;inset:0;z-index:50;background:rgba(5,14,26,.94);display:none;align-items:center;justify-content:center;padding:20px}
 .lb.on{display:flex}.lb img{max-width:100%;max-height:88vh;border-radius:10px}
 .lb button{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;width:46px;height:46px;border-radius:50%;font-size:22px;cursor:pointer}
@@ -158,8 +153,6 @@ html{scroll-behavior:smooth}section{scroll-margin-top:12px}
  .hero{background:var(--navy)}
  .hero h1{font-size:44px}
  .anav{display:none}.top .back{margin-left:auto}
- .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -16px;padding:0 16px 6px}
- .gal button{flex:0 0 78%;scroll-snap-align:center;aspect-ratio:4/5}
  .hchips li{font-size:13px;padding:7px 12px}}
 @media(max-width:760px){
 .fp{padding:14px}.legend .orig{margin-left:0}
@@ -182,15 +175,61 @@ html{scroll-behavior:smooth}section{scroll-margin-top:12px}
 @media(max-width:760px){
  section{padding:40px 0}
  .demo{grid-template-columns:1fr;gap:26px}
- .video{max-width:340px;margin:0 auto}
+ .still{max-width:340px;margin:0 auto}
  .grid{grid-template-columns:1fr}
  .facts{grid-template-columns:1fr}
  .hero img{height:66vh;object-position:50% 30%}
 }
+
+/* ===== Слайд-шоу ===== */
+.walk{padding:56px 0 0;background:var(--navy);color:#fff}
+.walk h2{color:#fff}.walk .lead{color:#b9c5d3;margin-bottom:26px}
+.show{position:relative;overflow:hidden;background:#0a2036;aspect-ratio:21/9;max-height:78vh;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:zoom-in;outline-offset:-3px}
+.slide{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s 1s}
+.slide.on{opacity:1;visibility:visible;transition:opacity 1s ease}
+.slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--px,50%) var(--py,50%);transform-origin:var(--ox,50%) var(--oy,50%);pointer-events:none}
+.slide.on img{animation:kb 11s ease-out both}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.075)}}
+.slide:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,27,49,.86) 0%,rgba(7,27,49,.38) 30%,rgba(7,27,49,0) 56%),linear-gradient(90deg,rgba(7,27,49,.5) 0%,rgba(7,27,49,0) 46%)}
+.slide figcaption{position:absolute;left:max(24px,calc((100% - 1120px)/2));right:24px;bottom:68px;z-index:2;max-width:560px}
+.slide figcaption b{display:block;font:400 clamp(30px,4.4vw,56px)/1.05 var(--display);letter-spacing:.005em}
+.slide figcaption span{display:block;margin-top:10px;color:#e3e9f0;font-size:17px;line-height:1.5;max-width:46ch}
+.slide.on figcaption{animation:cap .9s .25s ease-out both}
+@keyframes cap{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sv{position:absolute;top:50%;z-index:3;margin-top:-26px;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(7,27,49,.42);color:#fff;font-size:26px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,border-color .2s}
+.sv:hover{background:rgba(7,27,49,.78);border-color:var(--gold)}
+.sv.pv{left:max(16px,calc((100% - 1120px)/2 - 70px))}.sv.nx{right:max(16px,calc((100% - 1120px)/2 - 70px))}
+.bars{position:absolute;left:max(24px,calc((100% - 1120px)/2));right:max(24px,calc((100% - 1120px)/2));bottom:20px;z-index:3;display:flex;gap:8px;align-items:center}
+.bars button{flex:1;height:26px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center}
+.bars i{display:block;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
+.bars i:after{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:0 50%}
+.bars button.done i:after{transform:scaleX(1)}
+.bars button.on i:after{animation:fill var(--dur,7s) linear forwards}
+.show.hold .bars button.on i:after{animation-play-state:paused}
+.show.hold .slide.on img{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.bars .pp{flex:0 0 36px;height:36px;width:36px;margin-left:8px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(7,27,49,.42);color:#fff;justify-content:center;font-size:12px}
+.bars .pp:hover{border-color:var(--gold)}
+.walk .note{margin:0;padding:14px 0 22px;color:#8ea0b5}
+@media(max-width:760px){
+ .walk{padding-top:40px}
+ .show{aspect-ratio:4/5;max-height:80vh}
+ .slide figcaption{left:18px;right:18px;bottom:58px}
+ .slide figcaption b{font-size:30px}
+ .slide figcaption span{font-size:15px;margin-top:6px}
+ .sv{display:none}
+ .bars{left:18px;right:18px;bottom:14px;gap:5px}
+ .bars .pp{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .slide.on img,.slide.on figcaption{animation:none}
+ .slide,.slide.on{transition:none}
+ .bars button.on i:after{animation:none;transform:scaleX(1)}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a href="/"><b>CITY</b></a><nav class="anav"><a href="#gallery">О комплексе</a><a href="#infra">Инфраструктура</a><a href="#apartment">Квартира</a><a href="#chess">Выбор квартиры</a><a href="#calc">Рассрочка</a></nav><a class="back" href="/">Все объекты</a></div></header>
+<header class="top"><div class="wrap"><a href="/"><b>CITY</b></a><nav class="anav"><a href="#walk">О комплексе</a><a href="#infra">Инфраструктура</a><a href="#apartment">Квартира</a><a href="#chess">Выбор квартиры</a><a href="#calc">Рассрочка</a></nav><a class="back" href="/">Все объекты</a></div></header>
 
 <div class="hero">
   <img src="/zhk/legenda/hero.jpg" alt="ЖК «Легенда», вид сверху">
@@ -199,22 +238,43 @@ html{scroll-behavior:smooth}section{scroll-margin-top:12px}
     <h1>ЖК «Легенда»</h1>
     <div class="sub">Новый жилой комплекс бизнес-класса в Буйнакске: монолитно-кирпичные дома с панорамными окнами и собственной территорией.</div>
     <ul class="hchips"><li>Бизнес-класс</li><li>Старт продаж: блок 4</li><li>Материнский капитал в полном объёме</li><li>Рассрочка до 36 месяцев</li></ul>
-    <div class="hbtns"><a class="btn p" href="#chess">Выбрать квартиру</a><a class="btn" href="#apartment">Смотреть видео</a></div>
+    <div class="hbtns"><a class="btn p" href="#chess">Выбрать квартиру</a><a class="btn" href="#walk">Смотреть комплекс</a></div>
   </div>
 </div>
 
-<section id="gallery">
+<section id="walk" class="walk">
   <div class="wrap">
-    <h2>Как выглядит комплекс</h2>
-    <p class="lead">Фасад из тёмного и красного кирпича, остеклённые эркеры, пешеходные улицы и благоустроенные дворы.</p>
-    <div class="gal" id="gal">
-      <button type="button" data-i="0"><img src="/zhk/legenda/street.jpg" alt="Пешеходная улица и коммерческие помещения" loading="lazy"><span>Пешеходная улица</span></button>
-      <button type="button" data-i="1"><img src="/zhk/legenda/entrance.jpg" alt="Входная группа торгового комплекса" loading="lazy"><span>Входная группа</span></button>
-      <button type="button" data-i="2"><img src="/zhk/legenda/yard.jpg" alt="Двор комплекса на закате" loading="lazy"><span>Двор</span></button>
-      <button type="button" data-i="3"><img src="/zhk/legenda/sunset.jpg" alt="Дома комплекса на закате" loading="lazy"><span>Закат над комплексом</span></button>
-    </div>
-    <p class="note">Изображения — визуализации, внешний вид может отличаться от построенного.</p>
+    <h2>Прогулка по комплексу</h2>
+    <p class="lead">От входной группы до вечернего двора: пять кадров о том, как будет выглядеть жизнь в «Легенде».</p>
   </div>
+  <div class="show" id="show" tabindex="0" role="region" aria-roledescription="слайд-шоу" aria-label="Слайд-шоу: прогулка по комплексу">
+    <div class="slides">
+      <figure class="slide on" style="--py:60%;--px:50%" data-t="Входная группа">
+        <img src="/zhk/legenda/entrance.jpg" alt="Витражный вход комплекса">
+        <figcaption><b>Входная группа</b><span>Панорамное остекление, тёмный кирпич и просторная площадь перед входом.</span></figcaption>
+      </figure>
+      <figure class="slide" style="--py:55%;--px:60%" data-t="Пешеходная улица">
+        <img src="/zhk/legenda/street.jpg" alt="Пешеходная улица и коммерческие помещения" loading="lazy">
+        <figcaption><b>Пешеходная улица</b><span>Широкая плитка, лавки и витрины магазинов на первых этажах.</span></figcaption>
+      </figure>
+      <figure class="slide" style="--py:55%;--px:55%" data-t="Двор">
+        <img src="/zhk/legenda/yard.jpg" alt="Двор комплекса на закате" loading="lazy">
+        <figcaption><b>Двор</b><span>Деревья, деревянные лавки и тихие пешеходные аллеи между домами.</span></figcaption>
+      </figure>
+      <figure class="slide" style="--py:70%;--px:42%" data-t="Вечер в комплексе">
+        <img src="/zhk/legenda/sunset.jpg" alt="Дома комплекса на закате" loading="lazy">
+        <figcaption><b>Вечер в комплексе</b><span>Красный кирпич и панорамные окна в свете заката.</span></figcaption>
+      </figure>
+      <figure class="slide" style="--py:42%;--px:48%" data-t="Весь комплекс сверху">
+        <img src="/zhk/legenda/hero.jpg" alt="Вид на комплекс сверху" loading="lazy">
+        <figcaption><b>Весь комплекс сверху</b><span>Пять блоков вокруг общей территории в 1,5 га.</span></figcaption>
+      </figure>
+    </div>
+    <button type="button" class="sv pv" aria-label="Предыдущий кадр">‹</button>
+    <button type="button" class="sv nx" aria-label="Следующий кадр">›</button>
+    <div class="bars" id="bars"><button type="button" aria-label="Кадр 1: Входная группа" class="on"><i></i></button><button type="button" aria-label="Кадр 2: Пешеходная улица"><i></i></button><button type="button" aria-label="Кадр 3: Двор"><i></i></button><button type="button" aria-label="Кадр 4: Вечер в комплексе"><i></i></button><button type="button" aria-label="Кадр 5: Весь комплекс сверху"><i></i></button><button type="button" class="pp" id="pp" aria-label="Пауза">❚❚</button></div>
+  </div>
+  <div class="wrap"><p class="note">Изображения — визуализации, внешний вид может отличаться от построенного. Нажмите на кадр, чтобы открыть его на весь экран.</p></div>
 </section>
 
 <section id="infra" style="background:var(--paper)">
@@ -241,14 +301,10 @@ html{scroll-behavior:smooth}section{scroll-margin-top:12px}
 <section id="apartment">
   <div class="wrap">
     <div class="demo">
-      <div class="video">
-        <video controls playsinline preload="none" poster="/zhk/legenda/poster.jpg">
-          <source src="/zhk/legenda/apartment-48.mp4" type="video/mp4">
-        </video>
-      </div>
+      <figure class="still"><img src="/zhk/legenda/poster.jpg" alt="Гостиная в однокомнатной квартире 48 м²: пример дизайн-проекта" loading="lazy"></figure>
       <div>
-        <h2>Однокомнатная квартира, 48 м²</h2>
-        <p class="lead">Один из возможных вариантов оформления: от голых стен до готового интерьера.</p>
+        <h2>Однокомнатная квартира, 48&nbsp;м²</h2>
+        <p class="lead">Один из вариантов оформления: светлый интерьер с панорамными окнами.</p>
         <div class="facts">
           <div><b>16 м²</b><span>кухня</span></div>
           <div><b>3,5 м²</b><span>санузел</span></div>
@@ -312,14 +368,42 @@ html{scroll-behavior:smooth}section{scroll-margin-top:12px}
 <footer><div class="wrap">CITY — агентство недвижимости в Буйнакске. Демонстрационная страница.</div></footer>
 <div class="lb" id="lb" role="dialog" aria-label="Просмотр фото"><button class="x" aria-label="Закрыть">×</button><button class="pv" aria-label="Назад">‹</button><img alt=""><button class="nx" aria-label="Вперёд">›</button></div>
 <script>
-(function(){var b=[].slice.call(document.querySelectorAll("#gal button")),lb=document.getElementById("lb"),im=lb.querySelector("img"),i=0;
-function show(n){i=(n+b.length)%b.length;im.src=b[i].querySelector("img").src;im.alt=b[i].querySelector("img").alt;lb.classList.add("on")}
-b.forEach(function(x,n){x.onclick=function(){show(n)}});
-lb.querySelector(".x").onclick=function(){lb.classList.remove("on")};
-lb.querySelector(".pv").onclick=function(e){e.stopPropagation();show(i-1)};
-lb.querySelector(".nx").onclick=function(e){e.stopPropagation();show(i+1)};
-lb.onclick=function(e){if(e.target===lb)lb.classList.remove("on")};
-document.addEventListener("keydown",function(e){if(!lb.classList.contains("on"))return;if(e.key==="Escape")lb.classList.remove("on");if(e.key==="ArrowLeft")show(i-1);if(e.key==="ArrowRight")show(i+1)});})();
+(function(){
+var sh=document.getElementById("show"),sl=[].slice.call(sh.querySelectorAll(".slide")),bt=[].slice.call(document.querySelectorAll("#bars button:not(.pp)")),pp=document.getElementById("pp"),
+ lb=document.getElementById("lb"),im=lb.querySelector("img"),k=0,li=0,paused=false,inview=false,hov=false,
+ RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function hold(){var h=paused||!inview||hov||RM||lb.classList.contains("on");sh.classList.toggle("hold",h)}
+function go(n){k=(n+sl.length)%sl.length;
+ sl.forEach(function(x,j){x.classList.toggle("on",j===k)});
+ bt.forEach(function(x,j){x.classList.remove("on");x.classList.toggle("done",j<k);void x.offsetWidth;if(j===k)x.classList.add("on")});
+ var nx=sl[(k+1)%sl.length].querySelector("img");if(nx&&nx.loading==="lazy"){nx.loading="eager"}}
+function next(){go(k+1)}
+bt.forEach(function(x,j){x.onclick=function(e){e.stopPropagation();go(j)};
+ var f=x.querySelector("i");f.addEventListener("animationend",function(){if(x.classList.contains("on")&&!RM)next()},false)});
+sh.querySelector(".pv").onclick=function(e){e.stopPropagation();go(k-1)};
+sh.querySelector(".nx").onclick=function(e){e.stopPropagation();go(k+1)};
+pp.onclick=function(e){e.stopPropagation();paused=!paused;pp.textContent=paused?"▶":"❚❚";pp.setAttribute("aria-label",paused?"Продолжить":"Пауза");hold()};
+sh.addEventListener("mouseenter",function(){hov=true;hold()});sh.addEventListener("mouseleave",function(){hov=false;hold()});
+sh.addEventListener("keydown",function(e){if(e.key==="ArrowLeft")go(k-1);if(e.key==="ArrowRight")go(k+1)});
+if("IntersectionObserver" in window){new IntersectionObserver(function(en){inview=en[0].isIntersecting;hold()},{threshold:.45}).observe(sh)}else{inview=true}
+/* свайп */
+var x0=null,y0=0,moved=false;
+sh.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;x0=e.clientX;y0=e.clientY;moved=false});
+sh.addEventListener("pointermove",function(e){if(x0===null)return;if(Math.abs(e.clientX-x0)>8)moved=true});
+sh.addEventListener("pointerup",function(e){if(x0===null)return;var dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){go(dx<0?k+1:k-1);return}
+ if(!moved&&!e.target.closest("button"))open(k)});
+sh.addEventListener("pointercancel",function(){x0=null});
+/* на весь экран */
+function open(n){li=(n+sl.length)%sl.length;var a=sl[li].querySelector("img");im.src=a.src;im.alt=a.alt;lb.classList.add("on");hold()}
+function close(){lb.classList.remove("on");hold()}
+lb.querySelector(".x").onclick=close;
+lb.querySelector(".pv").onclick=function(e){e.stopPropagation();open(li-1)};
+lb.querySelector(".nx").onclick=function(e){e.stopPropagation();open(li+1)};
+lb.onclick=function(e){if(e.target===lb)close()};
+document.addEventListener("keydown",function(e){if(!lb.classList.contains("on"))return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")open(li-1);if(e.key==="ArrowRight")open(li+1)});
+go(0);hold();
+})();
 </script>
 <script>
 (function(){
