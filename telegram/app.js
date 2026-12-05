@@ -28,6 +28,11 @@
   const money = value => Number(value || 0).toLocaleString("ru-RU") + " ₽";
   const categoryName = value => ({kvartiry:"Квартира",doma:"Дом",uchastki:"Участок",kommerciya:"Коммерция"}[value] || "Недвижимость");
   const dealName = value => ({prodazha:"Продажа",arenda:"Аренда",posutochno:"Посуточно"}[value] || "Предложение");
+  const areaText = (item, full) => {
+    if (!item.area) return "";
+    const value = String(item.area).replace(".", ",");
+    return item.category === "uchastki" ? value + (full ? " соток" : " сот.") : value + " м²";
+  };
   const imageUrl = path => !path ? "" : (/^https?:\/\//i.test(path) ? path : "/" + String(path).replace(/^\/+/, ""));
 
   function saveFavorites() {
@@ -67,7 +72,7 @@
     wrap.append(fav);
     const body = el("div", "card-body");
     body.append(el("div", "card-price", money(item.price)), el("div", "card-title", item.title || categoryName(item.category)));
-    const meta = [categoryName(item.category),item.area ? String(item.area).replace(".", ",") + " м²" : "",item.rooms ? item.rooms + " комн." : ""].filter(Boolean).join(" · ");
+    const meta = [categoryName(item.category),areaText(item, false),item.rooms ? item.rooms + " комн." : ""].filter(Boolean).join(" · ");
     body.append(el("div", "card-meta", meta), el("div", "card-location", item.location || "Буйнакск"));
     card.append(wrap, body);
     card.addEventListener("click", event => {
@@ -92,17 +97,24 @@
     detail.replaceChildren();
     const images = Array.isArray(item.images) && item.images.length ? item.images : [item.image].filter(Boolean);
     if (images.length) {
-      const hero = el("img", "detail-image");
-      hero.src = imageUrl(images[0]); hero.alt = item.title || "Объект недвижимости";
-      hero.onerror = () => { hero.style.display = "none"; };
-      detail.append(hero);
+      const gallery = el("div", "detail-gallery");
+      images.forEach((src, index) => {
+        const photo = el("img", "detail-image");
+        photo.src = imageUrl(src);
+        photo.alt = (item.title || "Объект недвижимости") + (images.length > 1 ? ", фото " + (index + 1) : "");
+        if (index > 0) photo.loading = "lazy";
+        photo.onerror = () => { photo.style.display = "none"; };
+        gallery.append(photo);
+      });
+      detail.append(gallery);
+      if (images.length > 1) detail.append(el("div", "detail-hint", "Листайте фото вбок · " + images.length + " шт."));
     }
     const body = el("div", "detail-body");
     body.append(el("div", "detail-price", money(item.price)),el("h2", "detail-title", item.title || categoryName(item.category)),el("div", "detail-location", item.location || "Буйнакск"));
     const facts = el("div", "detail-facts");
     const pairs = [
       ["Тип",categoryName(item.category)],["Сделка",dealName(item.deal)],
-      ["Площадь",item.area ? String(item.area).replace(".", ",") + " м²" : ""],
+      ["Площадь",areaText(item, true)],
       ["Комнаты",item.rooms ? String(item.rooms) : ""],
       ["Этаж",item.floor ? item.floor + (item.floors ? " из " + item.floors : "") : ""],
       ["Земля",item.landType || item.landCategory || ""]
@@ -123,6 +135,8 @@
       tg.BackButton.show();
     }
     dialog.showModal();
+    dialog.scrollTop = 0;
+    dialog.focus({ preventScroll: true });
   }
 
   $("detail-close").addEventListener("click", closeDetails);
