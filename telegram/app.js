@@ -7,6 +7,8 @@
     try { tg.setHeaderColor("secondary_bg_color"); tg.setBackgroundColor("bg_color"); } catch (_) {}
   }
 
+  const LEAD_URL = "https://city-leads.dzaffry13.workers.dev";
+  const PHONE_TEXT = "+7 909 483-39-39";
   const PHONE = "+79094833939";
   const WHATSAPP = "https://wa.me/79094833939";
   const FAVORITES_KEY = "city_tg_favorites";
@@ -93,6 +95,62 @@
     if (dialog.open) dialog.close();
     if (tg?.BackButton) { tg.BackButton.offClick(closeDetails); tg.BackButton.hide(); }
   }
+
+  function makeLeadForm(item) {
+    const form = el("form", "lead-form");
+    form.noValidate = true;
+    const title = el("div", "lead-title", "Оставить заявку");
+    const note = el("p", "lead-note", "Перезвоним и расскажем про объект. Это бесплатно.");
+    const nameLabel = el("label", "lead-field"); nameLabel.append(el("span", "", "Ваше имя"));
+    const name = el("input"); name.name = "name"; name.type = "text"; name.autocomplete = "name"; name.maxLength = 80; name.required = true;
+    const user = tg?.initDataUnsafe?.user;
+    if (user?.first_name) name.value = user.first_name;
+    nameLabel.append(name);
+    const phoneLabel = el("label", "lead-field"); phoneLabel.append(el("span", "", "Телефон"));
+    const phone = el("input"); phone.name = "phone"; phone.type = "tel"; phone.inputMode = "tel"; phone.autocomplete = "tel";
+    phone.placeholder = "+7 ___ ___-__-__"; phone.maxLength = 30; phone.required = true;
+    phoneLabel.append(phone);
+    const trap = el("input", "lead-trap"); trap.name = "website"; trap.tabIndex = -1; trap.autocomplete = "off"; trap.setAttribute("aria-hidden", "true");
+    const consentLabel = el("label", "lead-consent");
+    const consent = el("input"); consent.type = "checkbox"; consent.name = "consent";
+    const consentText = el("span", "", "Согласен(на) на ");
+    const policy = el("a", "", "обработку персональных данных");
+    policy.href = "https://city05.ru/privacy.html"; policy.target = "_blank"; policy.rel = "noopener";
+    consentText.append(policy);
+    consentLabel.append(consent, consentText);
+    const send = el("button", "action-link", "Отправить заявку"); send.type = "submit";
+    const msg = el("div", "lead-status"); msg.setAttribute("role", "status"); msg.setAttribute("aria-live", "polite");
+    form.append(title, note, nameLabel, phoneLabel, trap, consentLabel, send, msg);
+
+    const showError = text => { msg.className = "lead-status is-error"; msg.textContent = text; };
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const digits = phone.value.replace(/\D/g, "");
+      if (!name.value.trim()) return showError("Укажите имя."), name.focus();
+      if (digits.length < 10 || digits.length > 15) return showError("Проверьте номер телефона."), phone.focus();
+      if (!consent.checked) return showError("Нужно согласие на обработку персональных данных.");
+      const tgLine = user ? "Из Telegram: " + [user.first_name, user.username ? "@" + user.username : ""].filter(Boolean).join(" ") + " (не проверено)" : "";
+      const payload = {
+        name: name.value.trim(), phone: phone.value.trim(), consent: true, website: trap.value,
+        topic: ((item.title || categoryName(item.category)) + " · " + dealName(item.deal) + " · " + money(item.price)).slice(0, 120),
+        message: tgLine, page: "Telegram Mini App · объект " + item.id
+      };
+      send.disabled = true; msg.className = "lead-status"; msg.textContent = "Отправляем…";
+      try {
+        const response = await fetch(LEAD_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (response.status === 429) { showError("Слишком много попыток. Подождите минуту и повторите."); return; }
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        form.replaceChildren(el("div", "lead-title", "Заявка отправлена"), el("p", "lead-note", "Спасибо! Мы свяжемся с вами в ближайшее время."));
+        form.classList.add("is-sent");
+        try { tg?.HapticFeedback?.notificationOccurred("success"); } catch (_) {}
+      } catch (error) {
+        console.error("CITY lead:", error);
+        showError("Не удалось отправить. Позвоните нам: " + PHONE_TEXT);
+      } finally { send.disabled = false; }
+    });
+    return form;
+  }
+
   function openDetails(item) {
     detail.replaceChildren();
     const images = Array.isArray(item.images) && item.images.length ? item.images : [item.image].filter(Boolean);
@@ -128,7 +186,16 @@
     const actions = el("div","detail-actions");
     const call = el("a","action-link","Позвонить"), whatsapp = el("a","action-link secondary","WhatsApp");
     call.href = "tel:" + PHONE; whatsapp.href = WHATSAPP; whatsapp.target = "_blank"; whatsapp.rel = "noopener";
-    actions.append(call,whatsapp); body.append(actions); detail.append(body);
+    const leadButton = el("button", "action-link lead-open", "Оставить заявку");
+    leadButton.type = "button";
+    leadButton.addEventListener("click", () => {
+      const form = makeLeadForm(item);
+      leadButton.replaceWith(form);
+      form.scrollIntoView({ block: "center", behavior: "smooth" });
+      const first = form.querySelector("input[name=name]").value ? "phone" : "name";
+      form.querySelector("input[name=" + first + "]").focus({ preventScroll: true });
+    });
+    actions.append(leadButton, call, whatsapp); body.append(actions); detail.append(body);
     if (tg?.BackButton) {
       tg.BackButton.offClick(closeDetails);
       tg.BackButton.onClick(closeDetails);
