@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#17212b">
+  <meta name="description" content="Каталог недвижимости CITY в Буйнакске">
+  <title>CITY — недвижимость в Буйнакске</title>
+  <link rel="stylesheet" href="./app.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">C</div><div><div class="brand-name">CITY</div><div class="brand-caption">Недвижимость в Буйнакске</div></div></div>
+      <a class="phone-link" href="tel:+79094833939">Позвонить</a>
+    </header>
+    <main>
+      <section class="intro"><p class="eyebrow">АГЕНТСТВО НЕДВИЖИМОСТИ</p><h1>Найдите свою недвижимость</h1><p class="intro-copy">Квартиры, дома и земельные участки в Буйнакске. Актуальные предложения от CITY.</p></section>
+      <section class="search-panel" aria-label="Поиск объектов">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Район, улица или название" autocomplete="off"></label>
+        <div class="filters" id="category-filters" aria-label="Тип недвижимости">
+          <button class="filter-chip is-active" data-category="all">Все</button><button class="filter-chip" data-category="kvartiry">Квартиры</button><button class="filter-chip" data-category="doma">Дома</button><button class="filter-chip" data-category="uchastki">Участки</button><button class="filter-chip" data-category="kommerciya">Коммерция</button>
+        </div>
+        <div class="filters deal-filters" id="deal-filters" aria-label="Тип сделки">
+          <button class="filter-chip is-active" data-deal="all">Все предложения</button><button class="filter-chip" data-deal="prodazha">Продажа</button><button class="filter-chip" data-deal="arenda">Аренда</button><button class="filter-chip" data-deal="posutochno">Посуточно</button>
+        </div>
+      </section>
+      <section class="results-section">
+        <div class="section-heading"><div><h2>Объекты CITY</h2><p id="results-count" class="muted">Загружаем предложения…</p></div><button id="favorites-toggle" class="favorites-toggle" aria-pressed="false">♡ Избранное</button></div>
+        <div id="status" class="status" role="status" aria-live="polite">Загружаем каталог…</div><div id="listings" class="listing-grid"></div>
+      </section>
+    </main>
+    <footer class="footer"><div class="footer-brand">CITY · Буйнакск</div><p>Помогаем покупать, продавать и арендовать недвижимость.</p><div class="footer-actions"><a href="tel:+79094833939">+7 (909) 483-39-39</a><a href="https://wa.me/79094833939" target="_blank" rel="noopener">WhatsApp</a><a href="https://city05.ru/" target="_blank" rel="noopener">Основной сайт</a></div></footer>
+  </div>
+  <dialog id="detail-dialog" class="detail-dialog" tabindex="-1"><button id="detail-close" class="detail-close" aria-label="Закрыть">×</button><div id="detail-content"></div></dialog>
+  <script src="./app.js"></script>
+</body>
+</html>
