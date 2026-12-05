@@ -250,4 +250,50 @@
     }
   }
   load();
+
+  /* Звонок: в Telegram Desktop и вебе ссылки tel: не открываются, поэтому показываем номер с кнопками. */
+  const callSheet = el("dialog", "call-sheet");
+  (() => {
+    const body = el("div", "call-body");
+    const dial = el("a", "action-link", "Набрать номер"); dial.href = "tel:" + PHONE;
+    const copy = el("button", "action-link secondary", "Скопировать номер"); copy.type = "button";
+    const wa = el("a", "action-link secondary", "Написать в WhatsApp"); wa.href = WHATSAPP; wa.dataset.external = "1";
+    const tgChat = el("button", "action-link secondary", "Написать в Telegram"); tgChat.type = "button";
+    const done = el("div", "call-copied"); done.setAttribute("role", "status");
+    const close = el("button", "action-link secondary", "Закрыть"); close.type = "button";
+    body.append(el("div", "call-title", "Позвонить в CITY"), el("div", "call-number", PHONE_TEXT),
+      el("p", "call-note", "Звоним и отвечаем на вопросы по объектам."), dial, copy, wa, tgChat, done, close);
+    callSheet.append(body);
+    document.body.append(callSheet);
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(PHONE_TEXT); done.textContent = "Номер скопирован"; }
+      catch (_) {
+        const range = document.createRange(); range.selectNodeContents(body.querySelector(".call-number"));
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        done.textContent = "Номер выделен, скопируйте его";
+      }
+    });
+    tgChat.addEventListener("click", () => {
+      const url = "https://t.me/" + PHONE;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank", "noopener");
+    });
+    close.addEventListener("click", () => callSheet.close());
+    callSheet.addEventListener("click", event => { if (event.target === callSheet) callSheet.close(); });
+    callSheet.addEventListener("close", () => { done.textContent = ""; });
+  })();
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (href.startsWith("tel:") && !callSheet.contains(link)) {
+      event.preventDefault();
+      callSheet.showModal();
+      return;
+    }
+    if (/^https?:\/\//i.test(href) && tg?.openLink) {
+      event.preventDefault();
+      tg.openLink(link.href);
+    }
+  });
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 })();
